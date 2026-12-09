@@ -1,3 +1,27 @@
+'''
+MIT License
+
+Copyright (c) 2026 Nathan Adotey
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+'''
+
 from netmiko import ConnectHandler
 from netmiko import NetmikoAuthenticationException
 from netmiko import NetmikoTimeoutException
@@ -7,18 +31,18 @@ import src.session_utils as SessionUtils
 
 # Display a brief banner message.
 SessionUtils.PrintBanner("Configure network devices over SSH")
-SessionUtils.SendErrorPrompt(5, "Launching session...", False)
+SessionUtils.send_prompt(3, "Launching session...", False)
 
 # Attempt to define each connection parameter.
 connection_parameters = ConnectionUtils.ConnectionParameters(0)
 
 try:
-    connection_parameters.SetHostIP(connection_parameters)
-    connection_parameters.SetDevice(connection_parameters)
-    connection_parameters.SetCredentials(connection_parameters)
+    connection_parameters.SetHostIP()
+    connection_parameters.SetDevice()
+    connection_parameters.SetCredentials()
 
 except Exception as e:
-    SessionUtils.SendErrorPrompt(3, f"\nFailed to define connection parameters: {e}", True)
+    SessionUtils.send_prompt(3, f"\nFailed to define connection parameters: {e}", True)
 
 target_device = {
     "device_type": connection_parameters.device,
@@ -29,8 +53,8 @@ target_device = {
 
 # Initate a remote connection to the target device.
 try:
-    SessionUtils.ClearTerminal()
-    SessionUtils.SendErrorPrompt(2, f"Initiating remote connection: {target_device[1]}")
+    SessionUtils.clear_terminal()
+    SessionUtils.send_prompt(2, f"Initiating remote connection: {target_device[1]}")
 
     # Deploy commands or configurations.
     with ConnectHandler(**target_device) as connection:
@@ -45,17 +69,16 @@ try:
         # Gracefully terminate the session.
         connection.disconnect()
         del connection
-        SessionUtils.SendErrorPrompt(3, f"\nSuccess! The session will terminate shortly.", True)
+        SessionUtils.send_prompt(3, f"\nSuccess! The session will terminate shortly.", True)
 
-    
 # Exception handle for failed authentication attempts.
 except NetmikoAuthenticationException:
-    SessionUtils.SendErrorPrompt(5, "Authentication failed. Incorrect username and/or password.", True)
+    SessionUtils.send_prompt(5, "Authentication failed. Incorrect username and/or password.", True)
 
 # Exception handle for session timeouts.
 except NetmikoTimeoutException:
-    SessionUtils.SendErrorPrompt(5, "Connection timed out. Verify the host IP and/or SSH reachability.", True)
+    SessionUtils.send_prompt(5, "Connection timed out. Verify the host IP and/or SSH reachability.", True)
 
 # Exception handle for all other errors.
 except Exception as e:
-    SessionUtils.SendErrorPrompt(5, f"Unexpected SSH error: {e}", True)
+    SessionUtils.send_prompt(5, f"Unexpected SSH error: {e}", True)

@@ -22,6 +22,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 '''
 
+from pathlib import Path
 from netmiko import ConnectHandler
 from netmiko import NetmikoAuthenticationException
 from netmiko import NetmikoTimeoutException
@@ -54,12 +55,10 @@ target_device = {
 # Initate a remote connection to the target device.
 try:
     SessionUtils.clear_terminal()
-    SessionUtils.send_prompt(2, f"Initiating remote connection: {target_device[1]}")
+    SessionUtils.send_prompt(2, f"Initiating remote connection: {target_device["host"]}")
 
     # Deploy commands or configurations.
     with ConnectHandler(**target_device) as connection:
-        del target_device
-        del connection_parameters
         commands = [
             "configure terminal"
         ]
@@ -68,7 +67,6 @@ try:
 
         # Gracefully terminate the session.
         connection.disconnect()
-        del connection
         SessionUtils.send_prompt(3, f"\nSuccess! The session will terminate shortly.", True)
 
 # Exception handle for failed authentication attempts.

@@ -50,7 +50,6 @@ class ConnectionParameters:
                 ip = input("Enter a valid IPv4 address: ")
                 self.host = str(ipaddress.IPv4Address(ip))
                 print(self.host)
-                del ip
                 break
 
             except ValueError:
@@ -66,8 +65,7 @@ class ConnectionParameters:
                     print(f"[{self.DEVICES.index(device) + 1}] {device}")
 
                 sel = int(input(f"\nChoose from one of the following platforms above: "))
-                self.device = self.DEVICES[sel - 1] if sel in range(1, len(self.DEVICES)) else "cisco_ios"
-                del sel
+                self.device = self.DEVICES[sel - 1] if 1 <= sel <= len(self.DEVICES) else "cisco_ios"
                 break
 
             except ValueError: # Clear the terminal and restart prompt.
@@ -79,12 +77,10 @@ class ConnectionParameters:
             try:
                 SessionUtils.clear_terminal()
                 username = input("Username: ")
-                password = getpass.getpass(f"Enter the password for {self.credentials[0]}: ")
+                password = getpass.getpass(f"Enter the password for {username}: ")
                 self.credentials = (username, password)
-                del username
-                del password
                 break
 
-            except ValueError:
-                SessionUtils.send_prompt(1, "Invalid credentials.", False)
+            except Exception as e:
+                SessionUtils.send_prompt(1, f"Unexpected error: {e}.", False)
                 continue

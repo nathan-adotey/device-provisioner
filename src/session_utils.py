@@ -37,7 +37,7 @@ def PrintBanner(banner: str):
     print(f"Processor      : {platform.processor()}\n")
     print(f"Python Version : {platform.python_version()}\n") 
 
-def send_prompt(timer: int, prompt: str, terminate: bool = False, exit_code: int = 1) -> None:
+def send_prompt(timer: int, prompt: str, terminate: bool = False, exit_code: int = 0) -> None:
     print(prompt)
     time.sleep(timer)
     if terminate:

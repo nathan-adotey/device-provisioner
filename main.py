@@ -37,9 +37,9 @@ SessionUtils.send_prompt(3, "Launching session...", False)
 connection_parameters = ConnectionUtils.ConnectionParameters(0)
 
 try:
-    connection_parameters.SetHostIP()
-    connection_parameters.SetDevice()
-    connection_parameters.SetCredentials()
+    connection_parameters.set_host()
+    connection_parameters.set_device()
+    connection_parameters.set_credentials()
 
 except Exception as e:
     SessionUtils.send_prompt(3, f"\nFailed to define connection parameters: {e}", True)

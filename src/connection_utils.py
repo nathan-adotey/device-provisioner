@@ -43,7 +43,7 @@ class ConnectionParameters:
         self.credentials = ("root", "1234567890")
         self.index = index
 
-    def SetHostIP(self):
+    def set_host(self):
         while True:
             try:
                 SessionUtils.clear_terminal()
@@ -58,7 +58,7 @@ class ConnectionParameters:
                 continue
 
 
-    def SetDevice(self):
+    def set_device(self):
         while True:
             SessionUtils.clear_terminal()
             try:
@@ -74,7 +74,7 @@ class ConnectionParameters:
                 SessionUtils.send_prompt(1, "Invalid selection.", False)
                 continue
 
-    def SetCredentials(self):
+    def set_credentials(self):
         while True:
             try:
                 SessionUtils.clear_terminal()

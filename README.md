@@ -1,6 +1,6 @@
 # Network Device SSH Configurator
 
-A lightweight Python CLI utility built on **Netmiko** for interactively configuring multi-vendor network devices over SSH.
+A simple, lightweight Python CLI utility built on **Netmiko** for interactively configuring multi-vendor network devices over SSH.
 
 ## Features
 

@@ -1,11 +1,10 @@
-from enum import StrEnum as enum, auto
 import src.session_utils as SessionUtils
 import ipaddress
 import getpass
 
 # Registry of compatible devices/platforms.
 class ConnectionParameters:
-    def __init__(self):
+    def __init__(self, index: int):
         self.devices = (
             "aruba_os", "arista_eos", "ciena_saos",
             "cisco_asa", "cisco_ios", "cisco_nxos",
@@ -15,8 +14,9 @@ class ConnectionParameters:
             "ubiquiti_edgerouter", "zpe_nodegrid"
         )
         self.device = "cisco_ios"
-        self.host = "192.168.100.1"
-        self.credentials = ("root", "password")
+        self.host = "10.0.0.1"
+        self.credentials = ("root", "1234567890")
+        self.index = index
 
 def SetHostIP(object: ConnectionParameters):
     while True:
@@ -40,7 +40,7 @@ def SetDevice(object: ConnectionParameters):
             for device in object.devices:
                 print(f"[{object.devices.index(device) + 1}] {device}")
 
-            sel = int(input(f"\nSelect one of the following devices: "))
+            sel = int(input(f"\nChoose from one of the following platforms above: "))
             object.device = object.devices[sel - 1] if sel in range(1, len(object.devices)) else "cisco_ios"
             del sel
             break
@@ -59,7 +59,7 @@ def SetCredentials(object: ConnectionParameters):
             del username
             del password
             break
-        
+
         except ValueError:
             SessionUtils.SendErrorPrompt(1, "Invalid credentials.", False)
             continue

@@ -80,13 +80,12 @@ def prompt_host(self) -> str:
             return validate_address(ip)
 
         except ValueError:
-            SessionUtils.send_prompt(1, "Invalid address")
+            SessionUtils.send_prompt(1, "Invalid address", clear_before=True)
             continue
 
 def prompt_device() -> str:
     '''Returns the target device platform as a string.'''
     while True:
-        SessionUtils.clear_terminal()
         print("Supported Platforms:\n")
 
         for index, device in enumerate(DEVICES, start = 1):
@@ -100,13 +99,13 @@ def prompt_device() -> str:
             sel = int(select)
 
         except ValueError:
-            SessionUtils.send_prompt(1, "Please enter a valid integer.")
+            SessionUtils.send_prompt(1, "Please enter a valid integer.", clear_before=True)
             continue
 
         if 1 <= sel <= len(DEVICES):
             return DEVICES[sel -1]
         else:
-            SessionUtils.send_prompt(1, "Selection out of range.")
+            SessionUtils.send_prompt(1, "Selection out of range.", clear_before=True)
             continue
 
 def prompt_credentials() -> tuple[str, str, str | None]:
@@ -115,12 +114,12 @@ def prompt_credentials() -> tuple[str, str, str | None]:
         SessionUtils.clear_terminal()
         username = input("Username: ").strip()
         if not username():
-            SessionUtils.send_prompt(1, "Username cannot be empty", False)
+            SessionUtils.send_prompt(1, "Username cannot be empty", clear_before=True)
             continue
 
         password = getpass.getpass(f"Enter the password for {username}: ").strip()
         if not password():
-            SessionUtils.send_prompt(1, "Password field cannot be empty.", False)
+            SessionUtils.send_prompt(1, "Password field cannot be empty.", clear_before=True)
             continue
 
         secret = getpass.getpass("Enter the password to enter Privilaged EXEC mode (leave blank if not required): ")

@@ -30,53 +30,78 @@ from netmiko import NetmikoTimeoutException
 import src.connection_utils as ConnectionUtils
 import src.session_utils as SessionUtils
 
-# Display a brief banner message.
-SessionUtils.print_banner("Configure network devices over SSH")
-SessionUtils.send_prompt(3, "Launching session...", False)
+DEFAULT_COMMANDS_FILE = Path("config/commands.txt")
 
-# Attempt to define each connection parameter.
-connection_parameters = ConnectionUtils.ConnectionParameters(0)
+def load_commands(path: Path = DEFAULT_COMMANDS_FILE) -> list[str]:
+    if not path.exists():
+        return []
+    lines = path.read_text(encoding="utf-8").splitlines()
+    return [
+        line.strip()
+        for line in lines
+        if line.strip() and not line.strip().startswith("#")
+    ]
 
-try:
-    connection_parameters.set_host()
-    connection_parameters.set_device()
-    connection_parameters.prompt_credentials()
+def main() -> int:
+    # Display a brief banner message.
+    SessionUtils.print_banner("Configure network devices over SSH")
+    SessionUtils.send_prompt(3, "Launching session...", clear_before=False)
 
-except Exception as e:
-    SessionUtils.send_prompt(3, f"\nFailed to define connection parameters: {e}", True)
+    # Prompt the user to define connection parameters.
+    try:
+        params = ConnectionUtils.construct_connection_parameters()
 
-target_device = {
-    "device_type": connection_parameters.device,
-    "host": connection_parameters.host,
-    "username": connection_parameters.credentials[0],
-    "password": connection_parameters.credentials[1]
-}
+    except KeyboardInterrupt:
+        SessionUtils.send_prompt(3, "\nOperation cancelled by user.", clear_before=False)
+        return 130
 
-# Initate a remote connection to the target device.
-try:
-    SessionUtils.clear_terminal()
-    SessionUtils.send_prompt(2, f"Initiating remote connection: {target_device["host"]}")
+    except Exception as e:
+        SessionUtils.send_prompt(3, "\nFailed to acquire connection parameters.", clear_before=False)
+        return 1
 
-    # Deploy commands or configurations.
-    with ConnectHandler(**target_device) as connection:
-        commands = [
-            "configure terminal"
-        ]
-        output = connection.send_config_set(commands)
-        print(output)
+    # Load and validate commands/configurations.
+    commands = load_commands()
 
-        # Gracefully terminate the session.
-        connection.disconnect()
-        SessionUtils.send_prompt(3, f"\nSuccess! The session will terminate shortly.", True)
+    if not commands:
+        SessionUtils.send_prompt(
+            3,
+            f"\nNo commands found in {DEFAULT_COMMANDS_FILE}. Nothing to do.",
+            clear_before=False
+        )
+        return 0
 
-# Exception handle for failed authentication attempts.
-except NetmikoAuthenticationException:
-    SessionUtils.send_prompt(5, "Authentication failed. Incorrect username and/or password.", True)
+    
+    netmiko_kwargs = params.to_netmiko_dict()
+    SessionUtils.send_prompt(
+        2,
+        f"Initiating remote connection to {params.host} ({params.device})...",
+        clear_before=True,
+    )
 
-# Exception handle for session timeouts.
-except NetmikoTimeoutException:
-    SessionUtils.send_prompt(5, "Connection timed out. Verify the host IP and/or SSH reachability.", True)
+    try:
+        with ConnectHandler(**netmiko_kwargs) as connection:
+            if params.secret:
+                connection.enable()
 
-# Exception handle for all other errors.
-except Exception as e:
-    SessionUtils.send_prompt(5, f"Unexpected SSH error: {e}", True)
+            output = connection.send_config_set(commands)
+            print(output)
+
+        SessionUtils.send_prompt(2, "\nSuccess! Session completed cleanly.")
+        return 0
+
+    except NetmikoAuthenticationException:
+        SessionUtils.send_prompt(
+            4, "Authentication failed. Check username, password, or enable secret."
+        )
+        return 1
+    except NetmikoTimeoutException:
+        SessionUtils.send_prompt(
+            4, "Connection timed out. Verify host IP, routing, and SSH reachability."
+        )
+        return 1
+    except Exception as e:
+        SessionUtils.send_prompt(4, f"Unexpected SSH error: {e}")
+        return 1
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -31,7 +31,7 @@ import src.connection_utils as ConnectionUtils
 import src.session_utils as SessionUtils
 
 # Display a brief banner message.
-SessionUtils.PrintBanner("Configure network devices over SSH")
+SessionUtils.print_banner("Configure network devices over SSH")
 SessionUtils.send_prompt(3, "Launching session...", False)
 
 # Attempt to define each connection parameter.

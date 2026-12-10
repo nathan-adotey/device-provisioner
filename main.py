@@ -40,7 +40,7 @@ connection_parameters = ConnectionUtils.ConnectionParameters(0)
 try:
     connection_parameters.set_host()
     connection_parameters.set_device()
-    connection_parameters.set_credentials()
+    connection_parameters.prompt_credentials()
 
 except Exception as e:
     SessionUtils.send_prompt(3, f"\nFailed to define connection parameters: {e}", True)

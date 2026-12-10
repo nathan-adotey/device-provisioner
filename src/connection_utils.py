@@ -26,61 +26,102 @@ import ipaddress
 import getpass
 import src.session_utils as SessionUtils
 
-# Registry of compatible devices/platforms.
+DEVICES = tuple[str, ...](
+    "aruba_os", "arista_eos", "ciena_saos",
+    "cisco_asa", "cisco_ios", "cisco_nxos",
+    "cisco_xe", "cisco_xr", "dell_os10",
+    "dell_sonic", "extreme_exos", "juniper_junos",
+    "linux", "nokia_sros", "mikrotik_routeros",
+    "ubiquiti_edgerouter", "zpe_nodegrid"
+)
+
+@dataclass(frozen=True)
 class ConnectionParameters:
-    DEVICES = (
-        "aruba_os", "arista_eos", "ciena_saos",
-        "cisco_asa", "cisco_ios", "cisco_nxos",
-        "cisco_xe", "cisco_xr", "dell_os10",
-        "dell_sonic", "extreme_exos", "juniper_junos",
-        "linux", "nokia_sros", "mikrotik_routeros",
-        "ubiquiti_edgerouter", "zpe_nodegrid"
+    device: str = ""
+    host: str = ""
+    username: str = ""
+    password: str = ""
+    secret: str = None | None
+
+    def to_netmiko_dict(self) -> dict[str, str]:
+        payload: dict[str, str] = {
+            "device_type": self.device_type,
+            "host": self.host,
+            "username": self.username,
+            "password": self.password,
+        }
+        if self.secret:
+            payload["secret"] = self.secret
+        return payload
+
+def construct_connection_parameters() -> ConnectionParameters:
+    '''Define the connection parameters for the object.'''
+    device = prompt_device()
+    host = prompt_host()
+    username, password, secret = prompt_credentials()
+    return ConnectionParameters(
+        device = device, 
+        host = host, 
+        username = username, 
+        password = password, 
+        secret = secret
     )
-    def __init__(self, index: int):
+
+def validate_address(address: str) -> str:
+    '''Returns a formatted IPv4 address.'''
+    return str(ipaddress.IPv4Address(address))
+
+def prompt_host(self) -> str:
+    '''Returns the IPv4 or IPv6 address of the target device as a formatted string.'''
+    while True:
+        ip = input("Enter a valid IPv4 address: ").strip
+
+        try:
+            return validate_address(ip)
+
+        except ValueError:
+            SessionUtils.send_prompt(1, "Invalid address")
+            continue
+
+def prompt_device() -> str:
+    '''Returns the target device platform as a string.'''
+    while True:
+        SessionUtils.clear_terminal()
+        print("Supported Platforms:\n")
+
+        for index, device in enumerate(DEVICES, start = 1):
+            print(f"    [{index:}] {device}")
         
-        self.device = "cisco_ios"
-        self.host = "0.0.0.0"
-        self.credentials = ("root", "1234567890")
-        self.index = index
+        select = input(f"\nSelect a platform [1-{len(DEVICES)}](Defaults to Cisco IOS): ").strip()
+        if select == "":
+            return "cisco_ios"
 
-    def set_host(self):
-        while True:
-            try:
-                SessionUtils.clear_terminal()
-                ip = input("Enter a valid IPv4 address: ")
-                self.host = str(ipaddress.IPv4Address(ip))
-                print(self.host)
-                break
+        try:
+            sel = int(select)
 
-            except ValueError:
-                SessionUtils.send_prompt(1, f"{ip} is not a valid address.", False)
-                continue
+        except ValueError:
+            SessionUtils.send_prompt(1, "Please enter a valid integer.")
+            continue
 
+        if 1 <= sel <= len(DEVICES):
+            return DEVICES[sel -1]
+        else:
+            SessionUtils.send_prompt(1, "Selection out of range.")
+            continue
 
-    def set_device(self):
-        while True:
-            SessionUtils.clear_terminal()
-            try:
-                for device in self.DEVICES:
-                    print(f"[{self.DEVICES.index(device) + 1}] {device}")
+def prompt_credentials() -> tuple[str, str, str | None]:
+    '''Returns the username, password, and optional Privilaged EXEC password.'''
+    while True:
+        SessionUtils.clear_terminal()
+        username = input("Username: ").strip()
+        if not username():
+            SessionUtils.send_prompt(1, "Username cannot be empty", False)
+            continue
 
-                sel = int(input(f"\nChoose from one of the following platforms above: "))
-                self.device = self.DEVICES[sel - 1] if 1 <= sel <= len(self.DEVICES) else "cisco_ios"
-                break
+        password = getpass.getpass(f"Enter the password for {username}: ").strip()
+        if not password():
+            SessionUtils.send_prompt(1, "Password field cannot be empty.", False)
+            continue
 
-            except ValueError: # Clear the terminal and restart prompt.
-                SessionUtils.send_prompt(1, "Invalid selection.", False)
-                continue
-
-    def set_credentials(self):
-        while True:
-            try:
-                SessionUtils.clear_terminal()
-                username = input("Username: ")
-                password = getpass.getpass(f"Enter the password for {username}: ")
-                self.credentials = (username, password)
-                break
-
-            except Exception as e:
-                SessionUtils.send_prompt(1, f"Unexpected error: {e}.", False)
-                continue
+        secret = getpass.getpass("Enter the password to enter Privilaged EXEC mode (leave blank if not required): ")
+        return username, password, secret or None

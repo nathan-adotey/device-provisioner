@@ -37,13 +37,15 @@ def print_banner(title: str) -> None:
     print(f"Processor      : {platform.processor() or 'N/A'}\n")
     print(f"Python Version : {platform.python_version()}\n") 
 
-def send_prompt(timer: float, message: str, clear_before: bool = False) -> None:
+def send_prompt(timer: float, message: str, clear_before: bool = False, clear_after: bool = False) -> None:
     '''Print a status message, optionally clear first, and pause briefly.'''
     if clear_before:
         clear_terminal()
     print(message)
     if timer > 0:
         time.sleep(timer)
+    if clear_after:
+        clear_terminal()
 
 def clear_terminal() -> None:
     '''Clear the terminal if this session is attached to an interactive TTY.'''

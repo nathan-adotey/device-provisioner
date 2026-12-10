@@ -45,7 +45,7 @@ def load_commands(path: Path = DEFAULT_COMMANDS_FILE) -> list[str]:
 def main() -> int:
     # Display a brief banner message.
     SessionUtils.print_banner("Configure network devices over SSH")
-    SessionUtils.send_prompt(3, "Launching session...", clear_before=False)
+    SessionUtils.send_prompt(2, "Launching session...\n", clear_before=False)
 
     # Prompt the user to define connection parameters.
     try:
